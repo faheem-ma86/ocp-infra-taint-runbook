@@ -1,0 +1,23 @@
+# Default IngressController toleration patch
+# Apply with:
+#   oc patch ingresscontroller default \
+#     -n openshift-ingress-operator \
+#     --type=merge \
+#     --patch-file patches/ingresscontroller-tolerations-patch.yaml
+#
+# NOTE: Only apply if the ingress router is pinned to infra nodes.
+# Applying an incorrect nodeSelector here can cause *.apps F5 VIP outage.
+# Verify current placement first:
+#   oc get ingresscontroller default -n openshift-ingress-operator \
+#     -o jsonpath='{.spec.nodePlacement}'
+#
+# If routers are NOT pinned to infra, skip this patch.
+spec:
+  nodePlacement:
+    nodeSelector:
+      matchLabels:
+        node-role.kubernetes.io/infra: ""
+    tolerations:
+      - key: node-role.kubernetes.io/infra
+        operator: Exists
+        effect: NoSchedule

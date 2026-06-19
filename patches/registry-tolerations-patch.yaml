@@ -1,0 +1,18 @@
+# Image Registry toleration patch
+# Apply with:
+#   oc patch configs.imageregistry.operator.openshift.io cluster \
+#     --type=merge \
+#     --patch-file patches/registry-tolerations-patch.yaml
+#
+# NOTE: Only apply if the image registry is pinned to infra nodes
+# via a nodeSelector. If the registry floats freely, skip this patch.
+# Verify first:
+#   oc get configs.imageregistry.operator.openshift.io cluster \
+#     -o jsonpath='{.spec.nodeSelector}'
+spec:
+  nodeSelector:
+    node-role.kubernetes.io/infra: ""
+  tolerations:
+    - key: node-role.kubernetes.io/infra
+      operator: Exists
+      effect: NoSchedule
